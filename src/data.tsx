@@ -6,6 +6,7 @@ export type BilingualText = Record<Language, string>;
 export const publications = [
   {
     index: "05",
+    accepted: true,
     publishedAt: "2027",
     title: "FedM3G: Federated Multimodal Multi-task Graph Learning",
     authors: (
@@ -22,6 +23,7 @@ export const publications = [
   },
   {
     index: "01",
+    accepted: false,
     publishedAt: "2026-09",
     title: "What Makes World Action Models Generalize? An Empirical Study of Test-Time Future Modeling",
     authors: (
@@ -39,6 +41,7 @@ export const publications = [
   },
   {
     index: "04",
+    accepted: false,
     publishedAt: "2026-07",
     title: "Toward Federated Multimodal Graph Foundation Models: A Topology-Aware Multimodal Alignment Framework",
     authors: (
@@ -55,6 +58,7 @@ export const publications = [
   },
   {
     index: "03",
+    accepted: true,
     publishedAt: "2026-01",
     title: "MM-OpenFGL: A Comprehensive Benchmark for Multimodal Federated Graph Learning",
     authors: (
@@ -71,6 +75,7 @@ export const publications = [
   },
   {
     index: "02",
+    accepted: false,
     publishedAt: "2024-12",
     title: "Predicting Microbial Transcriptome Using Annotated Genome Sequence",
     authors: (
@@ -88,7 +93,9 @@ export const publications = [
       { label: "Code", href: "https://github.com/lingxusb/TXpredict" },
     ],
   },
-].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+].sort((a, b) =>
+  Number(b.accepted) - Number(a.accepted) || b.publishedAt.localeCompare(a.publishedAt)
+);
 
 export const journey: Array<{
   date: BilingualText;
