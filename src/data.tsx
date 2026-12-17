@@ -2,8 +2,24 @@ export type Language = "zh" | "en";
 export type BilingualText = Record<Language, string>;
 
 
-// Sort by first public release (YYYY-MM); paper links may point to later revisions.
+// Use the conference year for proceedings, or YYYY-MM for dated releases.
 export const publications = [
+  {
+    index: "05",
+    publishedAt: "2027",
+    title: "FedM3G: Federated Multimodal Multi-task Graph Learning",
+    authors: (
+      <>
+        Xunkai Li, <strong>Guohao Fu</strong>, Yuming Ai, Zhengyu Wu, Xu Wang,
+        Xiong Yongfu, YI LIU, Rong-Hua Li, Guoren Wang
+      </>
+    ),
+    venue: { zh: "2027 ICLR", en: "2027 ICLR" },
+    links: [
+      { label: "OpenReview", href: "https://openreview.net/forum?id=DM4t0JoJnl" },
+      { label: "PDF", href: "https://openreview.net/pdf?id=DM4t0JoJnl" },
+    ],
+  },
   {
     index: "01",
     publishedAt: "2026-09",
