@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { journey, publications, type Language } from "./data";
 
-const languageStorageKey = "guohao-site-language";
+// The original key was also written on page load, even without an explicit choice.
+const languageStorageKey = "guohao-site-language-v2";
 const external = { target: "_blank", rel: "noreferrer noopener" };
 const university = "https://www.bit.edu.cn/";
 const email = "lenfu674@gmail.com";
@@ -149,12 +150,12 @@ function Papers({ language }: { language: Language }) {
 }
 
 export default function Home() {
-  const [language, setLanguage] = useState<Language>("zh");
+  const [language, setLanguage] = useState<Language>("en");
   const c = copy[language];
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(languageStorageKey) === "en") setLanguage("en");
+      if (localStorage.getItem(languageStorageKey) === "zh") setLanguage("zh");
     } catch { /* The offline version also works without storage. */ }
   }, []);
 
@@ -176,9 +177,9 @@ export default function Home() {
           <div className="section-title">
             <h2 id="about-title">{c.about}</h2>
             <div className="language-switch" role="group" aria-label={c.lang}>
-              <button type="button" lang="zh-CN" onClick={() => changeLanguage("zh")} aria-pressed={language === "zh"}>中文</button>
-              <span aria-hidden="true">/</span>
               <button type="button" lang="en" onClick={() => changeLanguage("en")} aria-pressed={language === "en"}>EN</button>
+              <span aria-hidden="true">/</span>
+              <button type="button" lang="zh-CN" onClick={() => changeLanguage("zh")} aria-pressed={language === "zh"}>中文</button>
             </div>
           </div>
           <div className="intro-description">
