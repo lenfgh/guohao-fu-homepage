@@ -12,6 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/crimson-pro": "^5.3.1",
+    "@fontsource/ubuntu-mono": "^5.3.1",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },

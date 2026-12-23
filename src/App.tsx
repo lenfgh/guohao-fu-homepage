@@ -1,153 +1,214 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { journey, publications, type Language } from "./data";
 
 const languageStorageKey = "guohao-site-language";
-const externalProps = { target: "_blank", rel: "noreferrer noopener" };
-const publicationYears = Array.from(new Set(publications.map((paper) => paper.publishedAt.slice(0, 4))));
-
-function Icon({ name }: { name: "mail" | "github" | "file" | "arrow" | "wechat" }) {
-  if (name === "github" || name === "wechat") {
-    return <span className={`icon brand-icon brand-icon-${name}`} aria-hidden="true" />;
-  }
-  const paths = {
-    mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 6 9 7 9-7" /></>,
-    file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6M8 13h8m-8 4h5" /></>,
-    arrow: <><path d="M6 18 18 6M6 6h12v12" /></>,
-  };
-  return <svg className="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;
-}
-
+const external = { target: "_blank", rel: "noreferrer noopener" };
+const university = "https://www.bit.edu.cn/";
+const email = "lenfu674@gmail.com";
+const wechat = "QDZM5296";
 const copy = {
   zh: {
-    skip: "跳到主要内容", nav: "主要导航", language: "语言选择",
-    about: "简介", publications: "论文", experience: "教育", contact: "联系",
-    name: "傅国浩", otherName: "Guohao Fu", affiliation: "北京理工大学 · 本科生",
-    interests: "我的研究兴趣包括多模态学习、具身智能与 AI for Science。",
-    introduction: "这里记录了我参与的一些工作，欢迎交流想法，也欢迎分享你正在探索的问题。",
-    email: "邮件", cv: "简历", wechat: "微信",
-    photo: "傅国浩在冰瀑前",
-    authorNote: "# 共同贡献 · * 通讯作者",
-    education: "教育经历",
-    backTop: "回到顶部 ↑",
+    skip: "跳到正文", about: "关于我", papers: "论文", education: "教育经历",
+    role: "本科生", school: "北京理工大学", photo: "傅国浩在冰瀑前",
+    invitation: "这里记录了我参与的一些工作，欢迎交流想法，也欢迎分享你正在探索的问题。",
+    contact: "联系方式", cv: "查看简历（PDF）", mail: "发送邮件", chat: "微信",
+    lang: "语言选择", equal: "共同贡献", corresponding: "通讯作者",
+    zoom: "放大查看", close: "关闭大图", prev: "上一张", next: "下一张",
+    copy: "复制微信号", copied: "已复制", select: "请选中微信号复制",
+    top: "回到顶部", view: "查看论文", schoolDetails: "徐特立学院 / 未来精工技术学院",
   },
   en: {
-    skip: "Skip to main content", nav: "Primary navigation", language: "Language selection",
-    about: "About", publications: "Publications", experience: "Education", contact: "Contact",
-    name: "Guohao Fu", otherName: "傅国浩", affiliation: "Undergraduate · Beijing Institute of Technology",
-    interests: "My research interests include multimodal learning, embodied AI, and AI for Science.",
-    introduction: "This page brings together some of the work I've contributed to. Feel free to get in touch and share what you're working on.",
-    email: "Email", cv: "CV", wechat: "WeChat",
+    skip: "Skip to content", about: "About Me", papers: "Publications", education: "Education",
+    role: "Undergraduate Student", school: "Beijing Institute of Technology",
     photo: "Guohao Fu in front of an ice waterfall",
-    authorNote: "# Equal contribution · * Corresponding author",
-    education: "Education",
-    backTop: "Back to top ↑",
+    invitation: "This page brings together some of the work I've contributed to. Feel free to get in touch and share what you're working on.",
+    contact: "Contact", cv: "View CV (PDF)", mail: "Email me", chat: "WeChat",
+    lang: "Language selection", equal: "Equal contribution", corresponding: "Corresponding author",
+    zoom: "Enlarge figure", close: "Close figure", prev: "Previous figure", next: "Next figure",
+    copy: "Copy WeChat ID", copied: "Copied", select: "Select the ID to copy",
+    top: "Back to top", view: "View paper", schoolDetails: "Xu Teli School / School of Future Precision Technology",
   },
 } as const;
 
+function Icon({ name }: { name: "email" | "cv" | "github" | "wechat" | "close" | "prev" | "next" | "zoom" }) {
+  if (name === "github" || name === "wechat") {
+    return <span className={`icon icon-${name}`} aria-hidden="true" />;
+  }
+  const paths = {
+    email: <><rect x="2" y="4.5" width="20" height="15" rx="2" /><path d="m3 6 9 7 9-7" /></>,
+    cv: <><path d="M5 2h10l4 4v16H5zM14.5 2v5H19" /><path d="M10.7 12.6a2.25 2.25 0 1 0 0 3.8m1.5-4.2 1.85 4.5 1.85-4.5" /></>,
+    close: <path d="m5 5 14 14M19 5 5 19" />,
+    prev: <path d="m15 5-7 7 7 7" />,
+    next: <path d="m9 5 7 7-7 7" />,
+    zoom: <><circle cx="10.5" cy="10.5" r="6.75"/><path d="M8 10.5h5m-2.5-2.5v5m5 3 5 5"/></>,
+  };
+  return <svg className="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>;
+}
+
+function Profile({ language }: { language: Language }) {
+  const c = copy[language];
+  const [copyState, setCopyState] = useState<"copy" | "copied" | "select">("copy");
+  const popover = useRef<HTMLDivElement>(null);
+  const handle = useRef<HTMLElement>(null);
+  async function copyId() {
+    try {
+      await navigator.clipboard.writeText(wechat);
+      setCopyState("copied");
+    } catch {
+      if (handle.current) window.getSelection()?.selectAllChildren(handle.current);
+      setCopyState("select");
+    }
+  }
+  return (
+    <header className="profile" id="contact">
+      <a className="portrait" href="#top" aria-label="Guohao Fu">
+        <img src="guohao-waterfall.jpg" alt={c.photo} width="128" height="128" fetchPriority="high" />
+      </a>
+      <div className="identity">
+        <h1 lang="en">Guohao Fu<span lang="zh-CN">傅国浩</span></h1>
+        <p className="role">{c.role}</p>
+        <a className="school" href={university} {...external}>{c.school}</a>
+        <a className="mail-address" href={`mailto:${email}`}>{email}</a>
+      </div>
+      <nav className="social" aria-label={c.contact}>
+        <a href="guohao-fu-cv.pdf" aria-label={c.cv} title={c.cv} {...external}><Icon name="cv" /></a>
+        <a href="https://github.com/lenfgh" title="GitHub" aria-label="GitHub" {...external}><Icon name="github" /></a>
+        <a href={`mailto:${email}`} title={c.mail} aria-label={c.mail}><Icon name="email" /></a>
+        <button type="button" popoverTarget="wechat" onClick={() => setCopyState("copy")} aria-label={c.chat} title={c.chat}>
+          <Icon name="wechat" />
+        </button>
+      </nav>
+      <div ref={popover} id="wechat" popover="auto" className="wechat-card">
+        <span>{c.chat}</span>
+        <button type="button" className="popup-close" onClick={() => popover.current?.hidePopover()} aria-label={language === "zh" ? "关闭" : "Close"}><Icon name="close" /></button>
+        <code ref={handle}>{wechat}</code>
+        <button className="resource" type="button" onClick={copyId} aria-live="polite">{c[copyState]}</button>
+      </div>
+    </header>
+  );
+}
+
+function Papers({ language }: { language: Language }) {
+  const c = copy[language];
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [current, setCurrent] = useState(0);
+  const paper = publications[current];
+  const step = (direction: number) => setCurrent(value =>
+    (value + direction + publications.length) % publications.length);
+
+  return (
+    <section id="publications" aria-labelledby="papers-title">
+      <div className="section-title">
+        <h2 id="papers-title">{c.papers}</h2>
+        <p className="author-note"><sup>#</sup> {c.equal} <span>·</span> <sup>*</sup> {c.corresponding}</p>
+      </div>
+      <ol className="bibliography">
+        {publications.map((p, i) => (
+          <li key={p.index}>
+            <article className="publication" id={p.shortName.toLowerCase()} aria-labelledby={`paper-${p.index}`}>
+              <button className="teaser" type="button" aria-label={`${c.zoom} · ${p.shortName}`} aria-haspopup="dialog"
+                onClick={() => { setCurrent(i); viewer.current?.showModal(); }}>
+                <img src={p.figure} alt={p.alt[language]} loading={i < 2 ? "eager" : "lazy"} />
+                <span className="badge" aria-hidden="true">{p.badge}</span>
+                <span className="enlarge"><Icon name="zoom" /></span>
+              </button>
+              <div className="record" lang="en">
+                <h3 id={`paper-${p.index}`}><a href={p.links[0].href} {...external}>{p.title}</a></h3>
+                <p className="authors">{p.authors}</p>
+                <p className="venue"><em>{p.venue[language]}</em></p>
+                <div className="resources">
+                  {p.links.map(link => <a key={link.label} className="resource" href={link.href} {...external}>{link.label}</a>)}
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+      <dialog ref={viewer} aria-labelledby="figure-title" className="viewer"
+        onKeyDown={event => {
+          if (event.key === "ArrowRight") step(1);
+          if (event.key === "ArrowLeft") step(-1);
+        }}
+        onClick={event => { if (event.target === event.currentTarget) viewer.current?.close(); }}>
+        <div className="viewer-body">
+          <div className="viewer-top">
+            <h3 id="figure-title">{paper.shortName} <em>{paper.venue[language]}</em></h3>
+            <button type="button" onClick={() => viewer.current?.close()} aria-label={c.close}><Icon name="close" /></button>
+          </div>
+          <img className="large-figure" alt={paper.alt[language]} src={paper.figure} />
+          <div className="viewer-bottom">
+            <a href={paper.links[0].href} {...external}>{c.view}</a>
+            <button type="button" onClick={() => step(-1)} aria-label={c.prev}><Icon name="prev" /></button>
+            <span aria-live="polite">{current + 1} / {publications.length}</span>
+            <button type="button" onClick={() => step(1)} aria-label={c.next}><Icon name="next" /></button>
+          </div>
+        </div>
+      </dialog>
+    </section>
+  );
+}
+
 export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
-  const [languageReady, setLanguageReady] = useState(false);
   const c = copy[language];
 
   useEffect(() => {
     try {
-      const savedLanguage = window.localStorage.getItem(languageStorageKey);
-      if (savedLanguage === "zh" || savedLanguage === "en") setLanguage(savedLanguage);
-    } catch {
-      // The initial static page remains usable when storage is unavailable.
-    }
-    setLanguageReady(true);
+      if (localStorage.getItem(languageStorageKey) === "en") setLanguage("en");
+    } catch { /* The offline version also works without storage. */ }
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
-    document.title = "Guohao Fu (傅国浩) | Academic Homepage";
-    if (!languageReady) return;
-    try { window.localStorage.setItem(languageStorageKey, language); }
-    catch { /* The language switch remains usable when storage is unavailable. */ }
-  }, [language, languageReady]);
+  }, [language]);
+
+  function changeLanguage(value: Language) {
+    setLanguage(value);
+    try { localStorage.setItem(languageStorageKey, value); } catch { /* Optional preference. */ }
+  }
 
   return (
-    <div className="site" id="top" data-language={language}>
+    <div className="site" data-language={language} id="top">
       <a className="skip-link" href="#content">{c.skip}</a>
-      <header className="site-header">
-        <nav aria-label={c.nav}>
-          <a href="#about">{c.about}</a><a href="#publications">{c.publications}</a>
-          <a href="#journey">{c.experience}</a><a href="#contact">{c.contact}</a>
-        </nav>
-        <div className="language-switch" role="group" aria-label={c.language}>
-          <button type="button" aria-pressed={language === "zh"} onClick={() => setLanguage("zh")}>中文</button>
-          <span aria-hidden="true">/</span>
-          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
-        </div>
-      </header>
-
+      <Profile language={language} />
       <main id="content" tabIndex={-1}>
-        <section className="intro" id="about" aria-labelledby="name">
-          <div className="intro-heading">
-            <h1 id="name">{c.name}<span>{c.otherName}</span></h1>
-            <p className="affiliation">{c.affiliation}</p>
+        <section id="about" aria-labelledby="about-title">
+          <div className="section-title">
+            <h2 id="about-title">{c.about}</h2>
+            <div className="language-switch" role="group" aria-label={c.lang}>
+              <button type="button" lang="zh-CN" onClick={() => changeLanguage("zh")} aria-pressed={language === "zh"}>中文</button>
+              <span aria-hidden="true">/</span>
+              <button type="button" lang="en" onClick={() => changeLanguage("en")} aria-pressed={language === "en"}>EN</button>
+            </div>
           </div>
-          <figure className="portrait">
-            <img src="guohao-waterfall.jpg" alt={c.photo} width="164" height="208" fetchPriority="high" />
-          </figure>
-          <div className="intro-body">
-            <div className="intro-description">
-              <p>{c.interests}</p>
-              <p>{c.introduction}</p>
-            </div>
-            <div className="profile-links">
-              <a href="mailto:lenfu674@gmail.com"><Icon name="mail" />{c.email}</a>
-              <a href="https://github.com/lenfgh" {...externalProps}><Icon name="github" />GitHub</a>
-              <a href="guohao-fu-cv.pdf" {...externalProps}><Icon name="file" />{c.cv}</a>
-            </div>
+          <div className="intro-description">
+            {language === "zh" ?
+              <p>我的研究兴趣包括<strong>多模态学习</strong>、<strong>具身智能</strong>与 <strong lang="en">AI for Science</strong>。</p> :
+              <p>My research interests include <strong>multimodal learning</strong>, <strong>embodied AI</strong>, and <strong>AI for Science</strong>.</p>}
+            <p>{c.invitation}</p>
           </div>
         </section>
-
-        <section className="section publications-section" id="publications" aria-labelledby="publications-title">
-          <div className="section-heading"><h2 id="publications-title">{c.publications}</h2><p>{c.authorNote}</p></div>
-          {publicationYears.map((year) => (
-            <section className="publication-year" key={year} aria-labelledby={`year-${year}`}>
-              <h3 className="year-label" id={`year-${year}`}>{year}</h3>
-              <div className="publication-list">
-                {publications.filter((paper) => paper.publishedAt.startsWith(year)).map((publication) => (
-                  <article className="publication" key={publication.index}>
-                    <h4><a href={publication.links[0].href} {...externalProps}>{publication.title}</a></h4>
-                    <p className="authors">{publication.authors}</p>
-                    <p className="venue">{publication.venue[language]}</p>
-                    <div className="publication-actions">
-                      <div className="publication-links">
-                        {publication.links.map((link) => <a key={link.label} href={link.href} {...externalProps}>{link.label}<Icon name="arrow" /></a>)}
-                      </div>
-                    </div>
-                  </article>
-                ))}
+        <Papers language={language} />
+        <section id="journey" aria-labelledby="education-title">
+          <h2 id="education-title">{c.education}</h2>
+          {journey.map(entry => (
+            <div className="education" key={entry.date.en}>
+              <a href={university} {...external} aria-label={c.school}>
+                <img src="bit-emblem.png" width="72" height="72" alt={c.school}/>
+              </a>
+              <div>
+                <p><strong>{c.school}</strong> <span className="date">({entry.date[language]})</span></p>
+                <p>{c.schoolDetails}</p>
+                <p>{entry.title[language]}</p>
               </div>
-            </section>
+            </div>
           ))}
         </section>
-
-        <section className="section" id="journey" aria-labelledby="experience-title">
-          <h2 id="experience-title">{c.education}</h2>
-          <div className="experience-list">
-            {journey.map((item) => <article className="experience" key={item.date.en}>
-              <p className="date">{item.date[language]}</p><h3>{item.title[language]}</h3>
-              <p className="organization">{item.org[language]}</p>
-            </article>)}
-          </div>
-        </section>
-
-        <section className="section contact-section" id="contact" aria-labelledby="contact-title">
-          <h2 id="contact-title">{c.contact}</h2>
-          <div>
-            <dl className="contact-list">
-              <div><dt><Icon name="mail" />{c.email}</dt><dd><a href="mailto:lenfu674@gmail.com">lenfu674@gmail.com</a></dd></div>
-              <div><dt><Icon name="wechat" />{c.wechat}</dt><dd><span className="wechat-id">QDZM5296</span></dd></div>
-            </dl>
-          </div>
-        </section>
+        <footer>
+          <span>© 2026 Guohao Fu</span>
+          <a href="#top">{c.top}</a>
+        </footer>
       </main>
-      <footer><span>© 2026 Guohao Fu</span><a href="#top">{c.backTop}</a></footer>
     </div>
   );
 }

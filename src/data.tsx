@@ -6,6 +6,10 @@ export type BilingualText = Record<Language, string>;
 export const publications = [
   {
     index: "05",
+    shortName: "FedM3G",
+    figure: "papers/fedm3g.png",
+    badge: "ICLR",
+    alt: { zh: "FedM3G 的客户端训练与服务器端任务对齐框架", en: "Client training and server-side task alignment in FedM3G" },
     accepted: true,
     publishedAt: "2027",
     title: "FedM3G: Federated Multimodal Multi-task Graph Learning",
@@ -23,6 +27,10 @@ export const publications = [
   },
   {
     index: "01",
+    shortName: "Simple-WAM",
+    figure: "papers/simple-wam.png",
+    badge: "arXiv",
+    alt: { zh: "机械臂叠碗、收纳积木与排列物体的真机实验", en: "A robot arm stacking bowls, storing blocks, and arranging objects" },
     accepted: false,
     publishedAt: "2026-09",
     title: "What Makes World Action Models Generalize? An Empirical Study of Test-Time Future Modeling",
@@ -41,6 +49,10 @@ export const publications = [
   },
   {
     index: "04",
+    shortName: "FedGAMMA",
+    figure: "papers/fedgamma.png",
+    badge: "arXiv",
+    alt: { zh: "FedGAMMA 的联邦预训练和图提示微调框架", en: "Federated pretraining and graph prompt tuning in FedGAMMA" },
     accepted: false,
     publishedAt: "2026-07",
     title: "Toward Federated Multimodal Graph Foundation Models: A Topology-Aware Multimodal Alignment Framework",
@@ -58,6 +70,10 @@ export const publications = [
   },
   {
     index: "03",
+    shortName: "MM-OpenFGL",
+    figure: "papers/mm-openfgl.png",
+    badge: "ACM MM",
+    alt: { zh: "MM-OpenFGL 在节点分类和链接预测中对比不同输入模态", en: "Comparing input modalities for node classification and link prediction in MM-OpenFGL" },
     accepted: true,
     publishedAt: "2026-01",
     title: "MM-OpenFGL: A Comprehensive Benchmark for Multimodal Federated Graph Learning",
@@ -75,6 +91,10 @@ export const publications = [
   },
   {
     index: "02",
+    shortName: "TXpredict",
+    figure: "papers/txpredict.png",
+    badge: "bioRxiv",
+    alt: { zh: "TXpredict 的模型概览和四类应用", en: "TXpredict overview and four applications" },
     accepted: false,
     publishedAt: "2024-12",
     title: "Predicting Microbial Transcriptome Using Annotated Genome Sequence",
